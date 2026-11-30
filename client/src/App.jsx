@@ -7,7 +7,6 @@ import { Home } from './pages/Home';
 import { Help } from './pages/Help';
 import { WasteOnboarding } from './pages/wasteProvider/WasteOnboarding';
 import { ConsumerOnboarding } from './pages/consumer/ConsumerOnboarding';
-import { PlantOnboarding } from './pages/plantProvider/PlantOnboarding';
 
 export function App() {
   return (
@@ -20,7 +19,6 @@ export function App() {
               <Route path="/help" element={<Help />} />
               <Route path="/waste-provider" element={<WasteOnboarding />} />
               <Route path="/consumer" element={<ConsumerOnboarding />} />
-              <Route path="/plant-provider" element={<PlantOnboarding />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

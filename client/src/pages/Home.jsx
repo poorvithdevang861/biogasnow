@@ -38,9 +38,9 @@ export function Home() {
   // Preset operations
   const presets = [
     { label: 'Cafe / Stall', kg: 30 },
-    { label: 'Restaurant', kg: 100 },
-    { label: 'Canteen', kg: 250 },
-    { label: 'Community', kg: 500 },
+    { label: 'Annapurna Kitchens', kg: 150 },
+    { label: 'Bhojanam Canteen', kg: 250 },
+    { label: 'Community Mess', kg: 500 },
   ];
 
   // Calculations based on MNRE conversion benchmarks
@@ -121,125 +121,137 @@ export function Home() {
       </section>
 
       {/* ======================================================== */}
-      {/* 2. THREE PRIMARY ENTRY POINTS                            */}
+      {/* 2. TWO COMPLEMENTARY CIRCULAR WORKFLOWS                  */}
       {/* ======================================================== */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div className="text-center space-y-1">
           <h2 className="text-sm font-semibold text-zinc-900 uppercase tracking-wider">
-            Select an action to get started
+            Choose your role in the circular fuel network
           </h2>
           <p className="text-xs text-zinc-500">
-            Choose your objective to enter your guided onboarding flow.
+            Organic waste generators connect directly with clean fuel consumers.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Card 1: Supply Organic Waste */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          {/* Card 1: Waste Provider (Generator) */}
           <div
             onClick={() => handleRoleSelect('waste-restaurant-1', '/waste-provider')}
-            className="p-5 rounded-xl bg-white border border-zinc-200/90 hover:border-forest-700 hover:shadow-md transition-all duration-150 flex flex-col justify-between cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] group"
+            className="p-6 rounded-2xl bg-white border border-zinc-200/90 hover:border-forest-700 hover:shadow-lg transition-all duration-200 flex flex-col justify-between cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.03)] group relative overflow-hidden"
           >
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-forest-900 bg-forest-50 px-2 py-0.5 rounded border border-forest-200/80">
-                  Supply Waste
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-forest-900 bg-forest-50 px-2.5 py-1 rounded-md border border-forest-200/80">
+                  Step 1 · Waste Generator
                 </span>
-                <div className="w-8 h-8 rounded-lg bg-forest-50 border border-forest-200/60 flex items-center justify-center text-forest-900 group-hover:scale-105 transition-transform">
-                  <Leaf size={18} className="stroke-[1.75]" />
+                <div className="w-9 h-9 rounded-xl bg-forest-50 border border-forest-200/60 flex items-center justify-center text-forest-900 group-hover:scale-105 transition-transform">
+                  <Leaf size={19} className="stroke-[1.75]" />
                 </div>
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-zinc-900 group-hover:text-forest-950 transition-colors">
+                <span className="text-xs font-medium text-forest-800">Persona: Commercial Kitchens & Food Hubs</span>
+                <h3 className="text-lg font-bold text-zinc-900 group-hover:text-forest-950 transition-colors mt-0.5">
                   I have organic waste
                 </h3>
-                <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                  For kitchens, canteens, and food processors. Enter daily scrap volume, calculate cylinders replaced, and connect with nearby digesters.
+                <p className="text-xs text-zinc-600 mt-2 leading-relaxed">
+                  Turn prep trimmings and meal scraps into zero-cost waste clearance and fuel credits. Stop paying ₹3–₹5/kg in private garbage disposal fees.
                 </p>
+              </div>
+
+              {/* Practical Metrics Pill */}
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100">
+                <div className="bg-zinc-50 p-2.5 rounded-lg border border-zinc-200/60">
+                  <span className="text-[10px] uppercase text-zinc-500 font-semibold block">Typical Volume</span>
+                  <span className="text-sm font-bold text-zinc-900">120–180 kg/day</span>
+                </div>
+                <div className="bg-forest-50/50 p-2.5 rounded-lg border border-forest-200/60">
+                  <span className="text-[10px] uppercase text-forest-800 font-semibold block">Haulage Savings</span>
+                  <span className="text-sm font-bold text-forest-900">₹0 Daily Pickup</span>
+                </div>
               </div>
             </div>
 
-            <div className="pt-5">
+            <div className="pt-6">
               <button
                 type="button"
-                className="w-full inline-flex items-center justify-center gap-1.5 bg-forest-900 hover:bg-forest-800 text-white text-xs font-medium py-2.5 px-3 rounded-lg transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-white text-xs font-semibold py-3 px-4 rounded-xl transition-colors cursor-pointer shadow-xs"
               >
-                <span>Calculate & Supply Waste</span>
-                <ArrowRight size={14} className="stroke-[1.5]" />
+                <span>Enter Waste Provider Portal</span>
+                <ArrowRight size={15} className="stroke-[2]" />
               </button>
             </div>
           </div>
 
-          {/* Card 2: Replace Cooking Gas */}
+          {/* Card 2: Biogas Consumer (Offtaker) */}
           <div
-            onClick={() => handleRoleSelect('consumer-household-1', '/consumer')}
-            className="p-5 rounded-xl bg-white border border-zinc-200/90 hover:border-forest-700 hover:shadow-md transition-all duration-150 flex flex-col justify-between cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] group"
+            onClick={() => handleRoleSelect('consumer-canteen-1', '/consumer')}
+            className="p-6 rounded-2xl bg-white border border-zinc-200/90 hover:border-forest-700 hover:shadow-lg transition-all duration-200 flex flex-col justify-between cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.03)] group relative overflow-hidden"
           >
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-forest-900 bg-forest-50 px-2 py-0.5 rounded border border-forest-200/80">
-                  Replace Gas
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-forest-900 bg-forest-50 px-2.5 py-1 rounded-md border border-forest-200/80">
+                  Step 2 · Clean Fuel Offtaker
                 </span>
-                <div className="w-8 h-8 rounded-lg bg-forest-50 border border-forest-200/60 flex items-center justify-center text-forest-900 group-hover:scale-105 transition-transform">
-                  <Flame size={18} className="stroke-[1.75]" />
+                <div className="w-9 h-9 rounded-xl bg-forest-50 border border-forest-200/60 flex items-center justify-center text-forest-900 group-hover:scale-105 transition-transform">
+                  <Flame size={19} className="stroke-[1.75]" />
                 </div>
               </div>
 
               <div>
-                <h3 className="text-base font-semibold text-zinc-900 group-hover:text-forest-950 transition-colors">
+                <span className="text-xs font-medium text-forest-800">Persona: Commercial Canteens & Eateries</span>
+                <h3 className="text-lg font-bold text-zinc-900 group-hover:text-forest-950 transition-colors mt-0.5">
                   I want clean cooking gas
                 </h3>
-                <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                  For kitchens, boilers, and heating setups. Size your burner demand, compare verified local plant operators, and cut cylinder expenses.
+                <p className="text-xs text-zinc-600 mt-2 leading-relaxed">
+                  Displace expensive commercial 19kg LPG cylinders with reliable, piped or cylinder bio-methane. No upfront machinery purchase required.
                 </p>
+              </div>
+
+              {/* Practical Metrics Pill */}
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100">
+                <div className="bg-zinc-50 p-2.5 rounded-lg border border-zinc-200/60">
+                  <span className="text-[10px] uppercase text-zinc-500 font-semibold block">LPG Replaced</span>
+                  <span className="text-sm font-bold text-zinc-900">8–12 Cylinders/mo</span>
+                </div>
+                <div className="bg-forest-50/50 p-2.5 rounded-lg border border-forest-200/60">
+                  <span className="text-[10px] uppercase text-forest-800 font-semibold block">Fuel Bill Cut</span>
+                  <span className="text-sm font-bold text-forest-900">Save 41% (₹7,500/mo)</span>
+                </div>
               </div>
             </div>
 
-            <div className="pt-5">
+            <div className="pt-6">
               <button
                 type="button"
-                className="w-full inline-flex items-center justify-center gap-1.5 bg-forest-900 hover:bg-forest-800 text-white text-xs font-medium py-2.5 px-3 rounded-lg transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-white text-xs font-semibold py-3 px-4 rounded-xl transition-colors cursor-pointer shadow-xs"
               >
-                <span>Size Fuel Demand</span>
-                <ArrowRight size={14} className="stroke-[1.5]" />
+                <span>Enter Fuel Offtake Portal</span>
+                <ArrowRight size={15} className="stroke-[2]" />
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Card 3: Supply & Set Up Biogas Plants */}
-          <div
-            onClick={() => handleRoleSelect('plant-apex-1', '/plant-provider')}
-            className="p-5 rounded-xl bg-white border border-zinc-200/90 hover:border-forest-700 hover:shadow-md transition-all duration-150 flex flex-col justify-between cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] group"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-forest-900 bg-forest-50 px-2 py-0.5 rounded border border-forest-200/80">
-                  Plant Setup
-                </span>
-                <div className="w-8 h-8 rounded-lg bg-forest-50 border border-forest-200/60 flex items-center justify-center text-forest-900 group-hover:scale-105 transition-transform">
-                  <Factory size={18} className="stroke-[1.75]" />
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-base font-semibold text-zinc-900 group-hover:text-forest-950 transition-colors">
-                  I supply & set up plants
-                </h3>
-                <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                  For digester fabricators and turnkey installers. Manage customer site survey requests, quote modular plants, and configure installation specifications.
-                </p>
-              </div>
+        {/* Circular Loop Connection Banner */}
+        <div className="rounded-xl border border-forest-200/70 bg-forest-50/30 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-forest-900 text-white flex items-center justify-center shrink-0">
+              <Sparkles size={18} />
             </div>
-
-            <div className="pt-5">
-              <button
-                type="button"
-                className="w-full inline-flex items-center justify-center gap-1.5 bg-forest-900 hover:bg-forest-800 text-white text-xs font-medium py-2.5 px-3 rounded-lg transition-colors cursor-pointer"
-              >
-                <span>Enter Plant Setup Hub</span>
-                <ArrowRight size={14} className="stroke-[1.5]" />
-              </button>
+            <div>
+              <h4 className="text-xs font-semibold text-forest-950">
+                Closed-Loop Decentralized Model
+              </h4>
+              <p className="text-[11px] text-forest-900/80 leading-normal">
+                Waste from kitchens feeds neighborhood micro-digesters, supplying 40% cheaper cooking fuel right back to commercial eaters.
+              </p>
             </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 text-xs font-medium text-forest-900">
+            <span className="bg-white px-2.5 py-1 rounded-md border border-forest-200 text-[11px]">₹0 Waste Fee</span>
+            <span className="text-forest-400">↔</span>
+            <span className="bg-white px-2.5 py-1 rounded-md border border-forest-200 text-[11px]">Save 41% on Gas</span>
           </div>
         </div>
       </section>
