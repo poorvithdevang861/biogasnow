@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { Leaf, ArrowLeft, User, MapPin } from 'lucide-react';
+import { Leaf, ArrowLeft, User, MapPin, Flame, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useProfile } from '../context/ProfileContext';
 
 export function Layout({ children }) {
@@ -11,19 +11,105 @@ export function Layout({ children }) {
 
   const currentTab = searchParams.get('tab') || 'onboarding';
 
-  // Landing page: No navbar as requested
+  // Landing page: Proper modern website navigation bar & footer
   if (isHome) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-zinc-900 font-sans">
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+      <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-zinc-900 font-sans selection:bg-forest-100 selection:text-forest-900">
+        {/* Modern Website Header */}
+        <header className="sticky top-0 z-50 bg-[#FAFAF8]/90 backdrop-blur-md border-b border-zinc-200/70">
+          <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            {/* Brand Logo */}
+            <Link
+              to="/"
+              className="flex items-center gap-2 group cursor-pointer"
+            >
+              <div className="w-7 h-7 rounded-lg bg-forest-900 flex items-center justify-center text-white font-bold text-xs shadow-xs group-hover:scale-105 transition-transform">
+                BN
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-bold text-base text-zinc-900 tracking-tight">BiogasNow</span>
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-forest-800 bg-forest-50 px-2 py-0.5 rounded-full border border-forest-200/70">
+                  <span className="w-1.5 h-1.5 rounded-full bg-forest-700 animate-pulse" />
+                  Circular Loop
+                </span>
+              </div>
+            </Link>
+
+            {/* In-page Anchor Links */}
+            <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-zinc-600">
+              <a href="#how-it-works" className="hover:text-zinc-900 transition-colors">
+                How It Works
+              </a>
+              <a href="#workflows" className="hover:text-zinc-900 transition-colors">
+                Two Workflows
+              </a>
+              <a href="#simulator" className="hover:text-zinc-900 transition-colors">
+                Live Simulator
+              </a>
+              <a href="#comparison" className="hover:text-zinc-900 transition-colors">
+                LPG vs Biogas
+              </a>
+            </nav>
+
+            {/* Quick Action CTAs */}
+            <div className="flex items-center gap-2">
+              <Link
+                to="/waste-provider"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-800 bg-white hover:bg-zinc-50 border border-zinc-200/90 px-3 py-1.5 rounded-lg transition-colors cursor-pointer shadow-2xs"
+              >
+                <Leaf size={13} className="text-forest-800" />
+                <span className="hidden sm:inline">Supply</span> Waste
+              </Link>
+              <Link
+                to="/consumer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-forest-900 hover:bg-forest-800 px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer shadow-2xs"
+              >
+                <Flame size={13} className="text-white" />
+                <span>Get Fuel (Save 41%)</span>
+              </Link>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Landing Page Content */}
+        <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
           {children}
         </main>
+
+        {/* Website Footer */}
+        <footer className="border-t border-zinc-200/80 bg-white/70 py-8 text-xs text-zinc-500">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded bg-forest-900 text-white flex items-center justify-center text-[10px] font-bold">
+                BN
+              </div>
+              <span className="font-semibold text-zinc-900">BiogasNow</span>
+              <span className="text-zinc-300">·</span>
+              <span>Decentralized Circular Cooking Fuel Loop</span>
+            </div>
+
+            <div className="flex items-center gap-4 text-[11px]">
+              <Link to="/waste-provider" className="hover:text-forest-900 transition-colors font-medium">
+                Waste Provider Portal
+              </Link>
+              <span className="text-zinc-300">·</span>
+              <Link to="/consumer" className="hover:text-forest-900 transition-colors font-medium">
+                Biogas Offtake Portal
+              </Link>
+              <span className="text-zinc-300">·</span>
+              <span className="inline-flex items-center gap-1 text-forest-800 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-forest-700" /> Bengaluru Micro-Hub Active
+              </span>
+            </div>
+          </div>
+        </footer>
       </div>
     );
   }
 
+  // Workflow pages: Quiet, distraction-free in-workflow header
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-zinc-900 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-zinc-900 font-sans selection:bg-forest-100 selection:text-forest-900">
       {/* Workflow-Specific Quiet Navbar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
         <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-3">

@@ -22,6 +22,10 @@ import {
   Utensils,
   Gauge,
   HelpCircle,
+  Plus,
+  Minus,
+  Wrench,
+  Zap,
 } from 'lucide-react';
 import { api } from '../../api/client';
 import { useProfile } from '../../context/ProfileContext';
@@ -112,6 +116,14 @@ export function ConsumerOnboarding() {
     if (name) setCanteenName(name);
   };
 
+  const adjustCylinders = (delta) => {
+    setMonthlyCylinders((prev) => Math.max(1, Math.min(50, prev + delta)));
+  };
+
+  const adjustBurners = (delta) => {
+    setBurnerCount((prev) => Math.max(1, Math.min(10, prev + delta)));
+  };
+
   const handleConfirmSubscription = async () => {
     setLoading(true);
     try {
@@ -151,11 +163,11 @@ export function ConsumerOnboarding() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/80 pb-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs text-forest-900 bg-forest-50 px-2.5 py-0.5 rounded-full border border-forest-200/80 mb-1">
+          <div className="inline-flex items-center gap-1.5 text-xs text-forest-900 bg-forest-50 px-2.5 py-0.5 rounded-full border border-forest-200/80 mb-1 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-forest-900" />
             <span>Clean Fuel Offtake Portal · Canteens & Commercial Eateries</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900">
             Cut commercial cooking gas expenses by 40%
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -167,7 +179,7 @@ export function ConsumerOnboarding() {
           <button
             type="button"
             onClick={() => setShowSentRequests(!showSentRequests)}
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 transition-colors cursor-pointer"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 transition-colors cursor-pointer"
           >
             <Clock size={13} className="text-zinc-500" />
             <span>Subscriptions ({sentEnquiries.length})</span>
@@ -180,7 +192,7 @@ export function ConsumerOnboarding() {
       {showSentRequests && (
         <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-zinc-900 uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
               Active Fuel Offtake Subscriptions
             </h3>
             <span className="text-xs text-zinc-500">{sentEnquiries.length} active connection</span>
@@ -194,7 +206,7 @@ export function ConsumerOnboarding() {
                     Connection #{req.id} · Displacing commercial LPG
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-forest-50 text-forest-900 border border-forest-200 font-medium text-[11px] flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full bg-forest-50 text-forest-900 border border-forest-200 font-semibold text-[11px] flex items-center gap-1">
                   <CheckCircle2 size={11} /> Fuel Supply Active
                 </span>
               </div>
@@ -207,10 +219,10 @@ export function ConsumerOnboarding() {
       {/* TAB 1: PROFILE & DETAILS VIEW                            */}
       {/* ======================================================== */}
       {activeTab === 'profile' ? (
-        <div className="bg-white rounded-xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-6">
+        <div className="bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
             <div>
-              <h2 className="text-base font-semibold text-zinc-900">
+              <h2 className="text-base font-bold text-zinc-900">
                 Kitchen Fuel Contract & Meter Settings
               </h2>
               <p className="text-xs text-zinc-500">
@@ -218,7 +230,7 @@ export function ConsumerOnboarding() {
               </p>
             </div>
             {profileSaved && (
-              <span className="self-start sm:self-auto text-xs font-medium text-forest-900 bg-forest-50 border border-forest-200/80 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+              <span className="self-start sm:self-auto text-xs font-semibold text-forest-900 bg-forest-50 border border-forest-200/80 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
                 <CheckCircle2 size={13} className="text-forest-900" /> Changes saved
               </span>
             )}
@@ -227,19 +239,19 @@ export function ConsumerOnboarding() {
           {/* Live Fuel Status Banner */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-50 p-4 rounded-xl border border-zinc-200/70 text-xs">
             <div>
-              <span className="text-[10px] text-zinc-500 block uppercase font-medium">Monthly Gas Demand</span>
+              <span className="text-[10px] text-zinc-500 block uppercase font-semibold">Monthly Gas Demand</span>
               <span className="text-sm font-bold text-zinc-900">{monthlyCylinders} Cylinders/mo</span>
             </div>
             <div>
-              <span className="text-[10px] text-zinc-500 block uppercase font-medium">Delivery Mode</span>
+              <span className="text-[10px] text-zinc-500 block uppercase font-semibold">Delivery Mode</span>
               <span className="text-sm font-bold text-zinc-900 capitalize">{deliveryMode} Grid</span>
             </div>
             <div>
-              <span className="text-[10px] text-forest-800 block uppercase font-medium">Monthly Savings</span>
+              <span className="text-[10px] text-forest-800 block uppercase font-semibold">Monthly Savings</span>
               <span className="text-sm font-bold text-forest-900">₹{monthlySavings.toLocaleString('en-IN')}/mo</span>
             </div>
             <div>
-              <span className="text-[10px] text-forest-800 block uppercase font-medium">Reserve In Stock</span>
+              <span className="text-[10px] text-forest-800 block uppercase font-semibold">Reserve In Stock</span>
               <span className="text-sm font-bold text-forest-900">{cylinderReserve} Cylinders</span>
             </div>
           </div>
@@ -247,7 +259,7 @@ export function ConsumerOnboarding() {
           <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Establishment Name</label>
+                <label className="font-semibold text-zinc-700 block">Establishment Name</label>
                 <input
                   type="text"
                   value={canteenName}
@@ -257,7 +269,7 @@ export function ConsumerOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Location / Neighborhood</label>
+                <label className="font-semibold text-zinc-700 block">Location / Neighborhood</label>
                 <input
                   type="text"
                   value={location}
@@ -269,7 +281,7 @@ export function ConsumerOnboarding() {
 
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Monthly 19 kg Cylinders Displaced</label>
+                <label className="font-semibold text-zinc-700 block">Monthly 19 kg Cylinders Displaced</label>
                 <input
                   type="number"
                   value={monthlyCylinders}
@@ -279,7 +291,7 @@ export function ConsumerOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Commercial Burners in Operation</label>
+                <label className="font-semibold text-zinc-700 block">Commercial Burners in Operation</label>
                 <input
                   type="number"
                   value={burnerCount}
@@ -289,7 +301,7 @@ export function ConsumerOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Delivery Pipeline Mechanism</label>
+                <label className="font-semibold text-zinc-700 block">Delivery Pipeline Mechanism</label>
                 <select
                   value={deliveryMode}
                   onChange={(e) => setDeliveryMode(e.target.value)}
@@ -303,7 +315,7 @@ export function ConsumerOnboarding() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Contact Person / Kitchen Head</label>
+                <label className="font-semibold text-zinc-700 block">Contact Person / Kitchen Head</label>
                 <input
                   type="text"
                   value={contactPerson}
@@ -313,7 +325,7 @@ export function ConsumerOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Contact Phone Number</label>
+                <label className="font-semibold text-zinc-700 block">Contact Phone Number</label>
                 <input
                   type="text"
                   value={contactPhone}
@@ -324,7 +336,7 @@ export function ConsumerOnboarding() {
             </div>
 
             <div className="space-y-1">
-              <label className="font-medium text-zinc-700 block">Kitchen Pipe Run & Safety Valve Notes</label>
+              <label className="font-semibold text-zinc-700 block">Kitchen Pipe Run & Safety Valve Notes</label>
               <input
                 type="text"
                 value={kitchenFloor}
@@ -337,14 +349,14 @@ export function ConsumerOnboarding() {
               <button
                 type="button"
                 onClick={() => setSearchParams({})}
-                className="text-xs font-medium text-zinc-600 hover:text-zinc-900 py-2 px-3 rounded-lg hover:bg-zinc-100 transition-colors cursor-pointer"
+                className="text-xs font-semibold text-zinc-600 hover:text-zinc-900 py-2 px-3 rounded-lg hover:bg-zinc-100 transition-colors cursor-pointer"
               >
                 ← Return to Fuel Sizing Calculator
               </button>
 
               <button
                 type="submit"
-                className="bg-forest-900 hover:bg-forest-800 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+                className="bg-forest-900 hover:bg-forest-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
               >
                 Save Settings
               </button>
@@ -359,7 +371,7 @@ export function ConsumerOnboarding() {
           {/* Progress Indicator */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-zinc-700">
+              <span className="font-semibold text-zinc-700">
                 Step {currentStep} of {STEPS.length}: <strong className="text-zinc-900">{STEPS[currentStep - 1].title}</strong>
               </span>
               <span className="text-xs text-zinc-400">Persona: Bhojanam Canteen</span>
@@ -374,7 +386,7 @@ export function ConsumerOnboarding() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-6 min-h-[380px]">
+          <div className="bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-6 min-h-[380px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStep}
@@ -389,14 +401,14 @@ export function ConsumerOnboarding() {
                 {currentStep === 1 && (
                   <div className="space-y-5">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 1 · Monthly Fuel Consumption
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
                         How many 19 kg commercial LPG cylinders do you burn every month?
                       </h2>
                       <p className="text-xs text-zinc-500">
-                        Select a commercial canteen preset or enter your exact monthly cylinder consumption.
+                        Select a commercial canteen preset or adjust your exact monthly cylinder consumption.
                       </p>
                     </div>
 
@@ -406,20 +418,20 @@ export function ConsumerOnboarding() {
                         { count: 4, label: 'Cafe / Tea Stall', name: 'Bhojanam Express' },
                         { count: 10, label: 'Canteen (Default)', name: 'Bhojanam Canteen' },
                         { count: 20, label: 'Busy Restaurant', name: 'Bhojanam Rasoi' },
-                        { count: 40, label: 'Hostel / Institutional Mess', name: 'Central Campus Mess' },
+                        { count: 40, label: 'Hostel / Campus Mess', name: 'Central Campus Mess' },
                       ].map((preset) => {
                         const isSelected = monthlyCylinders === preset.count;
                         return (
                           <div
                             key={preset.count}
                             onClick={() => handlePresetSelect(preset.count, preset.name)}
-                            className={`p-3.5 rounded-xl border text-center transition-all cursor-pointer space-y-1 ${
+                            className={`p-3 rounded-xl border text-center transition-all cursor-pointer space-y-1 ${
                               isSelected
                                 ? 'border-forest-900 bg-forest-900 text-white shadow-xs'
                                 : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300 text-zinc-800'
                             }`}
                           >
-                            <span className="text-lg font-bold block tabular-nums">{preset.count} Cylinders</span>
+                            <span className="text-base font-bold block tabular-nums">{preset.count} Cylinders</span>
                             <span className={`text-[11px] block font-medium ${isSelected ? 'text-forest-100' : 'text-zinc-700'}`}>
                               {preset.label}
                             </span>
@@ -431,15 +443,30 @@ export function ConsumerOnboarding() {
                       })}
                     </div>
 
-                    {/* Visual Physical Cylinder Group */}
+                    {/* Visual Physical Cylinder Group with Quick Adjusters */}
                     <div className="p-4 rounded-xl bg-forest-50/40 border border-forest-200/80 space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-forest-950 uppercase tracking-wider">
-                          19 kg Commercial Cylinders Replaced
+                        <span className="font-bold text-forest-950 uppercase tracking-wider">
+                          19 kg Commercial Cylinders ({monthlyCylinders} Cylinders Target)
                         </span>
-                        <span className="font-medium text-forest-900 bg-white px-2 py-0.5 rounded border border-forest-200">
-                          Current LPG spend: ₹{currentMonthlyLpgBill.toLocaleString('en-IN')}/mo
-                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => adjustCylinders(-1)}
+                            className="w-6 h-6 rounded-md bg-white border border-forest-200 flex items-center justify-center text-forest-900 hover:bg-forest-50 transition-colors cursor-pointer"
+                            title="Decrease cylinders"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => adjustCylinders(1)}
+                            className="w-6 h-6 rounded-md bg-white border border-forest-200 flex items-center justify-center text-forest-900 hover:bg-forest-50 transition-colors cursor-pointer"
+                            title="Increase cylinders"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
                       </div>
 
                       <div className="py-2">
@@ -448,10 +475,10 @@ export function ConsumerOnboarding() {
 
                       <div className="flex items-center justify-between border-t border-forest-200/60 pt-2 text-xs">
                         <span className="text-zinc-700">
-                          Daily bio-methane equivalent needed: <strong className="text-zinc-900">~{requiredBiogasM3Day} m³/day</strong>
+                          Current LPG spend: <strong className="text-zinc-900">₹{currentMonthlyLpgBill.toLocaleString('en-IN')}/mo</strong>
                         </span>
-                        <span className="text-forest-900 font-bold">
-                          Direct 41% cheaper alternative available
+                        <span className="text-forest-900 font-bold bg-white px-2 py-0.5 rounded border border-forest-200">
+                          Save ₹{monthlySavings.toLocaleString('en-IN')}/mo with BiogasNow
                         </span>
                       </div>
                     </div>
@@ -464,10 +491,10 @@ export function ConsumerOnboarding() {
                 {currentStep === 2 && (
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 2 · Gas Supply Infrastructure
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
                         Choose how clean biogas is delivered to your burners
                       </h2>
                       <p className="text-xs text-zinc-500">
@@ -487,7 +514,7 @@ export function ConsumerOnboarding() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-zinc-900">Piped Micro-Grid (Recommended)</span>
-                          <span className="text-[10px] font-semibold text-forest-900 bg-forest-100 px-2 py-0.5 rounded">
+                          <span className="text-[10px] font-bold text-forest-900 bg-forest-100 px-2 py-0.5 rounded">
                             Uninterrupted
                           </span>
                         </div>
@@ -521,7 +548,7 @@ export function ConsumerOnboarding() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-zinc-900">Swapped Biogas Cylinders</span>
-                          <span className="text-[10px] font-semibold text-zinc-600 bg-zinc-100 px-2 py-0.5 rounded">
+                          <span className="text-[10px] font-bold text-zinc-600 bg-zinc-100 px-2 py-0.5 rounded">
                             Flexible
                           </span>
                         </div>
@@ -553,35 +580,66 @@ export function ConsumerOnboarding() {
                 {currentStep === 3 && (
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 3 · Burner Calibration & Safety
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
                         Free burner nozzle calibration & kitchen audit
                       </h2>
                       <p className="text-xs text-zinc-500">
-                        Because biogas has different air-fuel dynamics than LPG, our technician reams your burner brass jets for an intense, soot-free blue flame.
+                        Our technician reams existing brass jets from 1.2mm to 2.5mm on site in 30 minutes for an intense, soot-free blue flame.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="p-4 rounded-xl bg-forest-50/40 border border-forest-200/80 space-y-2.5">
-                        <div className="flex items-center gap-1.5 text-forest-900 font-semibold">
-                          <Flame size={15} />
-                          <span>Burner Orifice Calibration (Included Free)</span>
+                      {/* Interactive Burner Orifice Calibration Widget */}
+                      <div className="p-4 rounded-xl bg-forest-50/40 border border-forest-200/80 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 text-forest-900 font-bold">
+                            <Wrench size={15} />
+                            <span>Burner Jets Calibration (Free)</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => adjustBurners(-1)}
+                              className="w-5 h-5 rounded bg-white border border-forest-200 flex items-center justify-center text-forest-900 cursor-pointer"
+                            >
+                              <Minus size={10} />
+                            </button>
+                            <span className="font-bold text-forest-900 px-1">{burnerCount} Burners</span>
+                            <button
+                              type="button"
+                              onClick={() => adjustBurners(1)}
+                              className="w-5 h-5 rounded bg-white border border-forest-200 flex items-center justify-center text-forest-900 cursor-pointer"
+                            >
+                              <Plus size={10} />
+                            </button>
+                          </div>
                         </div>
-                        <p className="text-zinc-600 leading-relaxed">
-                          Biogas delivers high thermal heat but needs a slightly wider brass jet orifice (2.5mm vs 1.2mm for LPG). Our certified technician modifies your existing stoves on site in under 30 minutes without buying new stoves.
-                        </p>
-                        <div className="text-[11px] text-forest-900 font-medium bg-white p-2 rounded border border-forest-200">
-                          Active burners to calibrate: <strong>{burnerCount} High-Flame Stoves</strong>
+
+                        {/* Visual Jet Diagram */}
+                        <div className="p-3 bg-white rounded-lg border border-forest-200 space-y-1.5">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-zinc-500">LPG Orifice: 1.2mm</span>
+                            <ArrowRight size={12} className="text-forest-600" />
+                            <span className="font-bold text-forest-900">Biogas Orifice: 2.5mm</span>
+                          </div>
+                          <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden flex">
+                            <div className="w-1/3 bg-zinc-300" />
+                            <div className="w-2/3 bg-forest-800" />
+                          </div>
+                          <span className="text-[10px] text-forest-800 block">
+                            Matches stoichiometric air-fuel ratio for zero soot and high heat.
+                          </span>
                         </div>
                       </div>
 
+                      {/* Safety Checklist */}
                       <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2.5">
-                        <div className="flex items-center gap-1.5 text-zinc-900 font-semibold">
+                        <div className="flex items-center gap-1.5 text-zinc-900 font-bold">
                           <ShieldCheck size={15} className="text-forest-800" />
-                          <span>Mandatory Safety Checklist</span>
+                          <span>Mandatory Safety System</span>
                         </div>
                         <ul className="space-y-1.5 text-zinc-600">
                           <li className="flex items-center gap-1.5">
@@ -601,7 +659,7 @@ export function ConsumerOnboarding() {
                     </div>
 
                     <div className="space-y-1.5 text-xs">
-                      <label className="font-medium text-zinc-700 block">Kitchen Location & Pipe Run Notes:</label>
+                      <label className="font-semibold text-zinc-700 block">Kitchen Location & Pipe Run Notes:</label>
                       <input
                         type="text"
                         value={kitchenFloor}
@@ -619,10 +677,10 @@ export function ConsumerOnboarding() {
                 {currentStep === 4 && (
                   <div className="space-y-5">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 4 · Financial Breakdown
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
                         Side-by-side fuel expenditure comparison
                       </h2>
                       <p className="text-xs text-zinc-500">
@@ -664,7 +722,7 @@ export function ConsumerOnboarding() {
                           <span className="text-xs font-bold text-forest-950 uppercase tracking-wider">
                             BiogasNow Clean Supply
                           </span>
-                          <span className="text-[10px] font-semibold text-forest-900 bg-forest-100 px-2 py-0.5 rounded border border-forest-200">
+                          <span className="text-[10px] font-bold text-forest-900 bg-forest-100 px-2 py-0.5 rounded border border-forest-200">
                             Save {savingsPercent}%
                           </span>
                         </div>
@@ -678,16 +736,16 @@ export function ConsumerOnboarding() {
                           </span>
                         </div>
                         <div className="text-[11px] text-forest-900 border-t border-forest-200 pt-2 space-y-1 font-medium">
-                          <div className="flex items-center gap-1.5">
-                            <CheckCircle2 size={12} className="text-forest-900" />
+                          <div className="flex items-center gap-1.5 font-bold">
+                            <CheckCircle2 size={13} className="text-forest-900" />
                             <span>Direct cash savings: ₹{monthlySavings.toLocaleString('en-IN')} / month</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <CheckCircle2 size={12} className="text-forest-900" />
+                          <div className="flex items-center gap-1.5 font-bold">
+                            <CheckCircle2 size={13} className="text-forest-900" />
                             <span>Annual fuel savings: ₹{annualSavings.toLocaleString('en-IN')} / year</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <CheckCircle2 size={12} className="text-forest-900" />
+                          <div className="flex items-center gap-1.5 font-bold">
+                            <CheckCircle2 size={13} className="text-forest-900" />
                             <span>₹0 upfront plant lock-in (pay per cooking unit)</span>
                           </div>
                         </div>
@@ -705,8 +763,8 @@ export function ConsumerOnboarding() {
                       <CheckCircle2 size={28} className="stroke-[2.2]" />
                     </div>
 
-                    <div className="space-y-1.5 max-w-md mx-auto">
-                      <span className="text-xs font-semibold text-forest-900 uppercase tracking-wider">
+                    <div className="space-y-1 max-w-md mx-auto">
+                      <span className="text-xs font-bold text-forest-900 uppercase tracking-wider">
                         Subscription Issued
                       </span>
                       <h3 className="text-xl font-bold text-zinc-900">Biogas Connection Activated!</h3>
@@ -715,11 +773,11 @@ export function ConsumerOnboarding() {
                       </p>
                     </div>
 
-                    {/* Fuel Pass Card */}
-                    <div className="max-w-md mx-auto p-5 rounded-2xl bg-zinc-900 text-white text-left shadow-lg space-y-4">
+                    {/* High-Fidelity Tactical Fuel Pass */}
+                    <div className="max-w-md mx-auto p-5 rounded-2xl bg-zinc-900 text-white text-left shadow-xl space-y-4 relative overflow-hidden border border-zinc-800">
                       <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-forest-800 flex items-center justify-center text-white font-bold text-xs">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg bg-forest-800 flex items-center justify-center text-white font-bold text-xs">
                             BG
                           </div>
                           <div>
@@ -729,32 +787,32 @@ export function ConsumerOnboarding() {
                         </div>
                         <div className="text-right">
                           <span className="text-[9px] uppercase tracking-wider text-zinc-400 block">Account ID</span>
-                          <span className="font-mono text-xs text-forest-300 font-semibold">{enquirySuccess?.id || 'BN-GAS-8842'}</span>
+                          <span className="font-mono text-xs text-forest-300 font-bold">{enquirySuccess?.id || 'BN-GAS-8842'}</span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Monthly Quota</span>
-                          <span className="font-semibold text-zinc-100">{monthlyCylinders} Cylinders / mo</span>
+                          <span className="font-bold text-zinc-100">{monthlyCylinders} Cylinders / mo</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Supply Line</span>
-                          <span className="font-semibold text-zinc-100 capitalize">{deliveryMode} Grid</span>
+                          <span className="font-bold text-zinc-100 capitalize">{deliveryMode} Grid</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Monthly Bill</span>
-                          <span className="font-semibold text-forest-300">₹{projectedBiogasBill.toLocaleString('en-IN')}/mo</span>
+                          <span className="font-bold text-forest-300">₹{projectedBiogasBill.toLocaleString('en-IN')}/mo</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Monthly Savings</span>
-                          <span className="font-semibold text-forest-300">₹{monthlySavings.toLocaleString('en-IN')}/mo</span>
+                          <span className="font-bold text-forest-300">₹{monthlySavings.toLocaleString('en-IN')}/mo</span>
                         </div>
                       </div>
 
                       <div className="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
                         <span>Technician Visit: Scheduled Tomorrow 10:00 AM</span>
-                        <QrCode size={20} className="text-white" />
+                        <QrCode size={22} className="text-white" />
                       </div>
                     </div>
 
@@ -762,14 +820,14 @@ export function ConsumerOnboarding() {
                       <button
                         type="button"
                         onClick={() => setSearchParams({ tab: 'profile' })}
-                        className="bg-forest-900 hover:bg-forest-800 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+                        className="bg-forest-900 hover:bg-forest-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
                       >
                         Manage in Profile & Settings
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate('/')}
-                        className="text-xs text-zinc-600 hover:text-zinc-900 font-medium px-3 py-2 transition-colors cursor-pointer"
+                        className="text-xs text-zinc-600 hover:text-zinc-900 font-semibold px-3 py-2 transition-colors cursor-pointer"
                       >
                         Return to Home Overview
                       </button>
@@ -787,7 +845,7 @@ export function ConsumerOnboarding() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep((p) => p - 1)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 font-medium transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 font-semibold transition-colors cursor-pointer"
                     >
                       <ArrowLeft size={13} />
                       <span>Back</span>
@@ -796,7 +854,7 @@ export function ConsumerOnboarding() {
                     <button
                       type="button"
                       onClick={() => navigate('/')}
-                      className="text-xs text-zinc-500 hover:text-zinc-800 transition-colors cursor-pointer"
+                      className="text-xs text-zinc-500 hover:text-zinc-800 font-medium transition-colors cursor-pointer"
                     >
                       Exit to Home
                     </button>
@@ -818,7 +876,7 @@ export function ConsumerOnboarding() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep((p) => p + 1)}
-                      className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
                     >
                       <span>Continue</span>
                       <ArrowRight size={13} />

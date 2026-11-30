@@ -22,6 +22,11 @@ import {
   FileText,
   Phone,
   Check,
+  Plus,
+  Minus,
+  Truck,
+  Printer,
+  Share2,
 } from 'lucide-react';
 import { api } from '../../api/client';
 import { useProfile } from '../../context/ProfileContext';
@@ -57,8 +62,8 @@ export function WasteOnboarding() {
   const [currentHaulageFeePerKg, setCurrentHaulageFeePerKg] = useState(4); // ₹4/kg typical private tipping charge
   const [selectedBins, setSelectedBins] = useState(5); // 5 standard 30L food bins = ~150 kg
   const [location, setLocation] = useState(activeProfile?.location || 'Indiranagar, Bengaluru');
-  const [serviceLaneAccess, setServiceLaneAccess] = useState('Rear loading bay; ground level; direct vehicle entry');
-  const [pickupWindow, setPickupWindow] = useState('06:30 AM – 08:30 AM (Before prep starts)');
+  const [serviceLaneAccess, setServiceLaneAccess] = useState('Rear service lane; ground floor; direct vehicle entry');
+  const [pickupWindow, setPickupWindow] = useState('06:30 AM – 08:30 AM (Before morning prep)');
   const [supervisorName, setSupervisorName] = useState('Ramesh Gowda (Kitchen Manager)');
   const [supervisorPhone, setSupervisorPhone] = useState('+91 98450 12345');
   const [supervisorEmail, setSupervisorEmail] = useState('ops@annapurnakitchens.in');
@@ -66,16 +71,15 @@ export function WasteOnboarding() {
   // Value Model Choice
   const [valueModel, setValueModel] = useState('zero-fee'); // 'zero-fee' | 'fuel-credits' | 'slurry-return'
 
-  // Segregation verified flags
-  const [segregationChecks, setSegregationChecks] = useState({
-    vegetablePeels: true,
-    cookedLeftovers: true,
-    riceAndDals: true,
-    noPlastics: true,
-    noChemicals: true,
-  });
+  // Interactive Checklist Toggles for Feedstock Quality
+  const [feedstockItems, setFeedstockItems] = useState([
+    { id: 'peels', title: 'Raw vegetable & fruit trimmings', sub: 'Potato, onion peels, greens', checked: true },
+    { id: 'cooked', title: 'Cooked meal scraps & curries', sub: 'Rice, dals, sambar, breads', checked: true },
+    { id: 'beverage', title: 'Tea leaves & coffee grounds', sub: 'Brew residue, spent grounds', checked: true },
+    { id: 'bakery', title: 'Bakery & dough trimmings', sub: 'Flour discards, roti dough', checked: true },
+  ]);
 
-  // Calculate concrete figures
+  // Calculations
   const monthlyTonnes = ((dailyScrapsKg * 30) / 1000).toFixed(1);
   const monthlyDisposalFeeSpent = dailyScrapsKg * currentHaulageFeePerKg * 30; // ₹18,000/mo saved
   const lpgCylindersDisplaced = Math.max(1, Math.round((dailyScrapsKg * 0.12 * 30 * 0.45) / 19));
@@ -121,6 +125,18 @@ export function WasteOnboarding() {
     if (name) setKitchenName(name);
   };
 
+  const adjustBins = (delta) => {
+    const nextBins = Math.max(1, Math.min(20, selectedBins + delta));
+    setSelectedBins(nextBins);
+    setDailyScrapsKg(nextBins * 30);
+  };
+
+  const toggleFeedstock = (id) => {
+    setFeedstockItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item))
+    );
+  };
+
   const handleConfirmPickup = async () => {
     setLoading(true);
     try {
@@ -130,7 +146,7 @@ export function WasteOnboarding() {
         summary: {
           role: 'waste_provider',
           wasteType: 'Segregated Commercial Kitchen Food Scraps',
-          quantityRange: `${dailyScrapsKg} kg/day (${selectedBins} x 30L bins)`,
+          quantityRange: `${dailyScrapsKg} kg/day (${selectedBins} x 30L green bins)`,
           frequency: 'Daily morning pickup',
           location,
           valuePlan: valueModel === 'zero-fee' ? 'Zero-Cost Waste Clearance' : valueModel === 'fuel-credits' ? 'Fuel Credit Offtake' : 'Bio-Slurry Return',
@@ -149,7 +165,6 @@ export function WasteOnboarding() {
       setCurrentStep(5);
     } catch (err) {
       console.error('Confirmation failed:', err);
-      // Fallback ticket
       setEnquirySuccess({ id: `BN-WST-${Math.floor(1000 + Math.random() * 9000)}` });
       setCurrentStep(5);
     } finally {
@@ -162,11 +177,11 @@ export function WasteOnboarding() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/80 pb-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs text-forest-900 bg-forest-50 px-2.5 py-0.5 rounded-full border border-forest-200/80 mb-1">
+          <div className="inline-flex items-center gap-1.5 text-xs text-forest-900 bg-forest-50 px-2.5 py-0.5 rounded-full border border-forest-200/80 mb-1 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-forest-900" />
             <span>Waste Generator Portal · Commercial Kitchens & Food Hubs</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900">
             Convert daily food scraps into zero-cost clearance & fuel credits
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -178,7 +193,7 @@ export function WasteOnboarding() {
           <button
             type="button"
             onClick={() => setShowSentRequests(!showSentRequests)}
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 transition-colors cursor-pointer"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 transition-colors cursor-pointer"
           >
             <Clock size={13} className="text-zinc-500" />
             <span>Dispatches ({sentEnquiries.length})</span>
@@ -191,7 +206,7 @@ export function WasteOnboarding() {
       {showSentRequests && (
         <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-zinc-900 uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
               Scheduled Pickup Dispatches
             </h3>
             <span className="text-xs text-zinc-500">{sentEnquiries.length} active routes</span>
@@ -205,7 +220,7 @@ export function WasteOnboarding() {
                     Pass #{req.id} · {req.summary?.location || 'Indiranagar, Bengaluru'}
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-forest-50 text-forest-900 border border-forest-200 font-medium text-[11px] flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full bg-forest-50 text-forest-900 border border-forest-200 font-semibold text-[11px] flex items-center gap-1">
                   <CheckCircle2 size={11} /> Driver Route Active
                 </span>
               </div>
@@ -218,10 +233,10 @@ export function WasteOnboarding() {
       {/* TAB 1: PROFILE & OPERATIONAL SETTINGS                    */}
       {/* ======================================================== */}
       {activeTab === 'profile' ? (
-        <div className="bg-white rounded-xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-6">
+        <div className="bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
             <div>
-              <h2 className="text-base font-semibold text-zinc-900">
+              <h2 className="text-base font-bold text-zinc-900">
                 Facility & Dispatch Profile Settings
               </h2>
               <p className="text-xs text-zinc-500">
@@ -229,7 +244,7 @@ export function WasteOnboarding() {
               </p>
             </div>
             {profileSaved && (
-              <span className="self-start sm:self-auto text-xs font-medium text-forest-900 bg-forest-50 border border-forest-200/80 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+              <span className="self-start sm:self-auto text-xs font-semibold text-forest-900 bg-forest-50 border border-forest-200/80 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
                 <CheckCircle2 size={13} className="text-forest-900" /> Changes saved
               </span>
             )}
@@ -238,19 +253,19 @@ export function WasteOnboarding() {
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200/70 text-xs">
             <div>
-              <span className="text-[10px] text-zinc-500 block uppercase font-medium">Daily Scraps</span>
+              <span className="text-[10px] text-zinc-500 block uppercase font-semibold">Daily Scraps</span>
               <span className="text-sm font-bold text-zinc-900">{dailyScrapsKg} kg/day</span>
             </div>
             <div>
-              <span className="text-[10px] text-zinc-500 block uppercase font-medium">Monthly Waste Diverted</span>
+              <span className="text-[10px] text-zinc-500 block uppercase font-semibold">Monthly Diverted</span>
               <span className="text-sm font-bold text-zinc-900">{monthlyTonnes} Tonnes</span>
             </div>
             <div>
-              <span className="text-[10px] text-forest-800 block uppercase font-medium">Haulage Fee Saved</span>
+              <span className="text-[10px] text-forest-800 block uppercase font-semibold">Haulage Fee Saved</span>
               <span className="text-sm font-bold text-forest-900">₹{monthlyDisposalFeeSpent.toLocaleString('en-IN')}/mo</span>
             </div>
             <div>
-              <span className="text-[10px] text-forest-800 block uppercase font-medium">LPG Cylinders Displaced</span>
+              <span className="text-[10px] text-forest-800 block uppercase font-semibold">Cylinders Displaced</span>
               <span className="text-sm font-bold text-forest-900">{lpgCylindersDisplaced} Cylinders</span>
             </div>
           </div>
@@ -258,7 +273,7 @@ export function WasteOnboarding() {
           <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Kitchen / Facility Name</label>
+                <label className="font-semibold text-zinc-700 block">Kitchen / Facility Name</label>
                 <input
                   type="text"
                   value={kitchenName}
@@ -268,7 +283,7 @@ export function WasteOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Facility Address / Location</label>
+                <label className="font-semibold text-zinc-700 block">Facility Address / Location</label>
                 <input
                   type="text"
                   value={location}
@@ -280,7 +295,7 @@ export function WasteOnboarding() {
 
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Daily Scrap Output (kg/day)</label>
+                <label className="font-semibold text-zinc-700 block">Daily Scrap Output (kg/day)</label>
                 <input
                   type="number"
                   value={dailyScrapsKg}
@@ -290,7 +305,7 @@ export function WasteOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Dedicated 30L Food Bins</label>
+                <label className="font-semibold text-zinc-700 block">Dedicated 30L Food Bins</label>
                 <input
                   type="number"
                   value={selectedBins}
@@ -300,7 +315,7 @@ export function WasteOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Private Haulage Rate (₹/kg)</label>
+                <label className="font-semibold text-zinc-700 block">Private Haulage Rate (₹/kg)</label>
                 <input
                   type="number"
                   value={currentHaulageFeePerKg}
@@ -312,7 +327,7 @@ export function WasteOnboarding() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Supervisor Contact Name</label>
+                <label className="font-semibold text-zinc-700 block">Supervisor Contact Name</label>
                 <input
                   type="text"
                   value={supervisorName}
@@ -322,7 +337,7 @@ export function WasteOnboarding() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-medium text-zinc-700 block">Supervisor Phone Number</label>
+                <label className="font-semibold text-zinc-700 block">Supervisor Phone Number</label>
                 <input
                   type="text"
                   value={supervisorPhone}
@@ -333,7 +348,7 @@ export function WasteOnboarding() {
             </div>
 
             <div className="space-y-1">
-              <label className="font-medium text-zinc-700 block">Service Lane / Bin Placement Access</label>
+              <label className="font-semibold text-zinc-700 block">Service Lane / Bin Placement Access</label>
               <input
                 type="text"
                 value={serviceLaneAccess}
@@ -346,14 +361,14 @@ export function WasteOnboarding() {
               <button
                 type="button"
                 onClick={() => setSearchParams({})}
-                className="text-xs font-medium text-zinc-600 hover:text-zinc-900 py-2 px-3 rounded-lg hover:bg-zinc-100 transition-colors cursor-pointer"
+                className="text-xs font-semibold text-zinc-600 hover:text-zinc-900 py-2 px-3 rounded-lg hover:bg-zinc-100 transition-colors cursor-pointer"
               >
                 ← Return to Onboarding Calculator
               </button>
 
               <button
                 type="submit"
-                className="bg-forest-900 hover:bg-forest-800 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+                className="bg-forest-900 hover:bg-forest-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
               >
                 Save Profile Changes
               </button>
@@ -368,7 +383,7 @@ export function WasteOnboarding() {
           {/* Progress Indicator */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-zinc-700">
+              <span className="font-semibold text-zinc-700">
                 Step {currentStep} of {STEPS.length}: <strong className="text-zinc-900">{STEPS[currentStep - 1].title}</strong>
               </span>
               <span className="text-xs text-zinc-400">Persona: Annapurna Kitchens</span>
@@ -383,7 +398,7 @@ export function WasteOnboarding() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-6 min-h-[380px]">
+          <div className="bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-6 min-h-[380px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStep}
@@ -398,14 +413,14 @@ export function WasteOnboarding() {
                 {currentStep === 1 && (
                   <div className="space-y-5">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 1 · Baseline Waste Assessment
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
                         How much organic food waste does your kitchen produce?
                       </h2>
                       <p className="text-xs text-zinc-500">
-                        Select a commercial kitchen size preset or adjust exact daily kilograms.
+                        Pick a commercial kitchen size preset or adjust exact daily green bins.
                       </p>
                     </div>
 
@@ -422,13 +437,13 @@ export function WasteOnboarding() {
                           <div
                             key={preset.kg}
                             onClick={() => handlePresetSelect(preset.kg, preset.bins, preset.name)}
-                            className={`p-3.5 rounded-xl border text-center transition-all cursor-pointer space-y-1 ${
+                            className={`p-3 rounded-xl border text-center transition-all cursor-pointer space-y-1 ${
                               isSelected
                                 ? 'border-forest-900 bg-forest-900 text-white shadow-xs'
                                 : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300 text-zinc-800'
                             }`}
                           >
-                            <span className="text-lg font-bold block tabular-nums">{preset.kg} kg/day</span>
+                            <span className="text-base font-bold block tabular-nums">{preset.kg} kg/day</span>
                             <span className={`text-[11px] block font-medium ${isSelected ? 'text-forest-100' : 'text-zinc-700'}`}>
                               {preset.label}
                             </span>
@@ -440,36 +455,57 @@ export function WasteOnboarding() {
                       })}
                     </div>
 
-                    {/* Interactive Slider & Bin Count */}
-                    <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-3">
-                      <div className="flex items-center justify-between text-xs font-medium">
-                        <span className="text-zinc-700">Custom volume:</span>
-                        <span className="text-sm font-bold text-zinc-900 tabular-nums bg-white px-2.5 py-0.5 rounded border border-zinc-200">
-                          {dailyScrapsKg} kg / day ({Math.ceil(dailyScrapsKg / 30)} standard 30L food bins)
+                    {/* Interactive Tactical 30L Bin Rack Widget */}
+                    <div className="p-4 rounded-xl bg-forest-50/40 border border-forest-200/80 space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-forest-950 uppercase tracking-wider">
+                          Daily 30L Food Bin Rack ({selectedBins} Bins Allocated)
                         </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => adjustBins(-1)}
+                            className="w-6 h-6 rounded-md bg-white border border-forest-200 flex items-center justify-center text-forest-900 hover:bg-forest-50 transition-colors cursor-pointer"
+                            title="Remove one bin"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => adjustBins(1)}
+                            className="w-6 h-6 rounded-md bg-white border border-forest-200 flex items-center justify-center text-forest-900 hover:bg-forest-50 transition-colors cursor-pointer"
+                            title="Add one bin"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
                       </div>
-                      <input
-                        type="range"
-                        min="30"
-                        max="800"
-                        step="10"
-                        value={dailyScrapsKg}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          setDailyScrapsKg(val);
-                          setSelectedBins(Math.ceil(val / 30));
-                        }}
-                        className="w-full h-2 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-forest-900"
-                      />
 
-                      {/* Financial Waste Tipping Baseline */}
-                      <div className="border-t border-zinc-200/60 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <div className="text-zinc-600">
-                          Current private garbage hauler fee: <strong className="text-zinc-900">₹{currentHaulageFeePerKg}/kg</strong>
-                        </div>
-                        <div className="text-forest-900 font-semibold bg-forest-50 px-2 py-0.5 rounded border border-forest-200/80">
-                          You currently pay ~₹{monthlyDisposalFeeSpent.toLocaleString('en-IN')}/mo in waste haulage
-                        </div>
+                      {/* Visual Bin Grid */}
+                      <div className="flex flex-wrap gap-2 py-1">
+                        {Array.from({ length: Math.min(12, selectedBins) }).map((_, i) => (
+                          <div
+                            key={i}
+                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-forest-300 text-forest-900 text-xs font-semibold shadow-2xs"
+                          >
+                            <Trash2 size={13} className="text-forest-800" />
+                            <span>Bin #{i + 1} (30L)</span>
+                          </div>
+                        ))}
+                        {selectedBins > 12 && (
+                          <div className="px-2.5 py-1.5 rounded-lg bg-forest-100 text-forest-900 text-xs font-bold">
+                            +{selectedBins - 12} more bins
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-forest-200/60 pt-2 text-xs">
+                        <span className="text-zinc-700">
+                          Total Output: <strong className="text-zinc-900">{dailyScrapsKg} kg / day</strong> ({monthlyTonnes} tonnes/mo)
+                        </span>
+                        <span className="text-forest-900 font-bold bg-white px-2 py-0.5 rounded border border-forest-200">
+                          Eliminates ₹{monthlyDisposalFeeSpent.toLocaleString('en-IN')}/mo in tipping fees
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -481,166 +517,159 @@ export function WasteOnboarding() {
                 {currentStep === 2 && (
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 2 · Waste Stream Quality
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
-                        Verify your segregation compliance
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
+                        Verify your kitchen's segregation compliance
                       </h2>
                       <p className="text-xs text-zinc-500">
-                        Clean organic scraps digest efficiently with zero odor. Ensure physical contaminants are excluded at source.
+                        Clean organic scraps digest efficiently with zero odor. Click to confirm accepted streams.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      {/* Accepted items */}
-                      <div className="p-4 rounded-xl bg-forest-50/40 border border-forest-200/80 space-y-2.5">
-                        <div className="flex items-center gap-1.5 text-forest-900 font-semibold">
-                          <CheckCircle2 size={15} />
-                          <span>Accepted Feedstock (100% Biodegradable)</span>
-                        </div>
-                        <ul className="space-y-2 text-zinc-700">
-                          <li className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-forest-700 mt-1 shrink-0" />
-                            <span><strong>Vegetable & Fruit Peels:</strong> Onion skins, potato trimmings, leafy greens.</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-forest-700 mt-1 shrink-0" />
-                            <span><strong>Cooked Rice, Roti & Dals:</strong> High starch content = maximum bio-methane.</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-forest-700 mt-1 shrink-0" />
-                            <span><strong>Tea Leaves & Coffee Grounds:</strong> Ideal nutrient balance for digester bacteria.</span>
-                          </li>
-                        </ul>
+                      {/* Interactive Accepted Feedstock Checkboxes */}
+                      <div className="space-y-2">
+                        <span className="font-bold text-forest-950 uppercase tracking-wider text-[11px] block">
+                          Accepted Organic Streams
+                        </span>
+                        {feedstockItems.map((item) => (
+                          <div
+                            key={item.id}
+                            onClick={() => toggleFeedstock(item.id)}
+                            className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                              item.checked
+                                ? 'border-forest-900 bg-forest-50/50 shadow-2xs'
+                                : 'border-zinc-200 bg-white hover:border-zinc-300'
+                            }`}
+                          >
+                            <div>
+                              <span className="font-bold text-zinc-900 block">{item.title}</span>
+                              <span className="text-[11px] text-zinc-500">{item.sub}</span>
+                            </div>
+                            <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                              item.checked ? 'bg-forest-900 text-white' : 'border border-zinc-300 bg-white'
+                            }`}>
+                              {item.checked && <Check size={12} strokeWidth={3} />}
+                            </div>
+                          </div>
+                        ))}
                       </div>
 
-                      {/* Excluded items */}
-                      <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2.5">
-                        <div className="flex items-center gap-1.5 text-zinc-900 font-semibold">
-                          <ShieldCheck size={15} className="text-forest-800" />
-                          <span>Strictly Excluded Items</span>
+                      {/* Excluded Contaminants Box */}
+                      <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-3">
+                        <div className="flex items-center gap-1.5 text-zinc-900 font-bold text-xs">
+                          <ShieldCheck size={16} className="text-forest-900" />
+                          <span>Strictly Excluded Contaminants</span>
                         </div>
-                        <ul className="space-y-2 text-zinc-600">
+                        <ul className="space-y-2 text-zinc-600 text-xs">
                           <li className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1 shrink-0" />
-                            <span><strong>Plastic Wrappers & Bags:</strong> Bins must be unlined or lined with compostable kraft bags.</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
+                            <span><strong>No Plastic Liners or Wrappers:</strong> Bins must be bare or lined with compostable kraft bags.</span>
                           </li>
                           <li className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1 shrink-0" />
-                            <span><strong>Large Bones & Hard Coconut Shells:</strong> Damage pre-crusher macerators.</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
+                            <span><strong>No Hard Coconut Shells / Large Bones:</strong> Prevents jamming in mechanical slurry crushers.</span>
                           </li>
                           <li className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1 shrink-0" />
-                            <span><strong>Bleach & Chemical Degreasers:</strong> Kills anaerobic microbial culture.</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
+                            <span><strong>No Bleach or Sanitizer Washdown:</strong> Preserves healthy anaerobic biological culture.</span>
                           </li>
                         </ul>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200/80 flex items-center justify-between text-xs">
-                      <span className="text-zinc-700">
-                        Kitchen segregation status: <strong className="text-forest-900">100% Source-Segregated in Green Bins</strong>
+                    <div className="p-3 rounded-lg bg-forest-50/60 border border-forest-200 flex items-center justify-between text-xs">
+                      <span className="text-forest-950 font-medium">
+                        Verification Status: <strong className="font-bold">Grade A Pure Feedstock Certified</strong>
                       </span>
-                      <span className="text-[11px] font-medium text-forest-900 bg-white px-2 py-0.5 rounded border border-forest-200">
-                        Verified Grade A
+                      <span className="text-[11px] font-bold text-forest-900 bg-white px-2 py-0.5 rounded border border-forest-200">
+                        Zero Odor Guaranteed
                       </span>
                     </div>
                   </div>
                 )}
 
                 {/* ---------------------------------------------------- */}
-                {/* STEP 3: Pickup Logistics & Service Lane Access       */}
+                {/* STEP 3: Pickup Logistics & Route Schedule            */}
                 {/* ---------------------------------------------------- */}
                 {currentStep === 3 && (
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 3 · Logistics & Access
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
-                        Schedule daily morning bin collection
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
+                        Schedule daily morning bin swap
                       </h2>
                       <p className="text-xs text-zinc-500">
                         Our collection vehicle swaps dirty bins for sanitized, empty green bins every morning.
                       </p>
                     </div>
 
-                    <div className="space-y-3 text-xs">
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <label className="font-medium text-zinc-700 block">Preferred Morning Pickup Window</label>
-                          <select
-                            value={pickupWindow}
-                            onChange={(e) => setPickupWindow(e.target.value)}
-                            className="w-full p-2.5 rounded-lg bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-forest-900"
+                    {/* 3 Clickable Morning Slot Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {[
+                        { slot: '06:30 AM – 08:30 AM', title: 'Morning Prep Route', note: 'Before chefs begin chopping', rec: true },
+                        { slot: '09:30 AM – 11:30 AM', title: 'Post-Breakfast Route', note: 'After morning rush clean-up', rec: false },
+                        { slot: '11:00 PM – 12:30 AM', title: 'Night Closing Route', note: 'End of dining service', rec: false },
+                      ].map((item) => {
+                        const isSelected = pickupWindow.includes(item.slot);
+                        return (
+                          <div
+                            key={item.slot}
+                            onClick={() => setPickupWindow(`${item.slot} (${item.title})`)}
+                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer space-y-1.5 ${
+                              isSelected
+                                ? 'border-forest-900 bg-forest-50/60 shadow-xs ring-1 ring-forest-900'
+                                : 'border-zinc-200 bg-white hover:border-zinc-300'
+                            }`}
                           >
-                            <option value="06:30 AM – 08:30 AM (Before prep starts)">06:30 AM – 08:30 AM (Before morning prep)</option>
-                            <option value="09:00 AM – 11:00 AM (Post breakfast)">09:00 AM – 11:00 AM (Post breakfast clean-up)</option>
-                            <option value="11:30 PM – 01:00 AM (Night closing)">11:30 PM – 01:00 AM (Kitchen closing shift)</option>
-                          </select>
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-medium text-zinc-700 block">Facility Location & Ward</label>
-                          <div className="relative">
-                            <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-                            <input
-                              type="text"
-                              value={location}
-                              onChange={(e) => setLocation(e.target.value)}
-                              className="w-full pl-8 pr-3 py-2.5 rounded-lg bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-forest-900"
-                            />
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-zinc-900">{item.slot}</span>
+                              {item.rec && (
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-forest-900 bg-forest-100 px-1.5 py-0.5 rounded">
+                                  Best
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-forest-800 font-semibold block">{item.title}</span>
+                            <p className="text-[11px] text-zinc-500 leading-normal">{item.note}</p>
                           </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Assigned Vehicle Mock */}
+                    <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs space-y-2">
+                      <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+                        <div className="flex items-center gap-2">
+                          <Truck size={15} className="text-forest-900" />
+                          <span className="font-bold text-zinc-900">Circuit Assignment: Indiranagar Ward Route #04</span>
                         </div>
+                        <span className="text-[10px] font-semibold text-forest-900 bg-white px-2 py-0.5 rounded border border-forest-200">
+                          Dedicated Electric Tipper
+                        </span>
                       </div>
-
-                      <div className="space-y-1">
-                        <label className="font-medium text-zinc-700 block">Bin Placement / Service Lane Instructions</label>
-                        <input
-                          type="text"
-                          value={serviceLaneAccess}
-                          onChange={(e) => setServiceLaneAccess(e.target.value)}
-                          className="w-full p-2.5 rounded-lg bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-forest-900"
-                          placeholder="e.g. Ground floor service bay; accessible from lane 4"
-                        />
-                      </div>
-
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <label className="font-medium text-zinc-700 block">Supervisor On-Duty</label>
-                          <input
-                            type="text"
-                            value={supervisorName}
-                            onChange={(e) => setSupervisorName(e.target.value)}
-                            className="w-full p-2.5 rounded-lg bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-forest-900"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-medium text-zinc-700 block">Supervisor Mobile</label>
-                          <input
-                            type="text"
-                            value={supervisorPhone}
-                            onChange={(e) => setSupervisorPhone(e.target.value)}
-                            className="w-full p-2.5 rounded-lg bg-white border border-zinc-300 text-zinc-900 focus:outline-none focus:ring-1 focus:ring-forest-900"
-                          />
-                        </div>
+                      <div className="grid sm:grid-cols-2 gap-2 text-zinc-600">
+                        <div>Service Bay: <strong className="text-zinc-800">{serviceLaneAccess}</strong></div>
+                        <div>Supervisor Contact: <strong className="text-zinc-800">{supervisorName} ({supervisorPhone})</strong></div>
                       </div>
                     </div>
                   </div>
                 )}
 
                 {/* ---------------------------------------------------- */}
-                {/* STEP 4: Choose Circular Value Plan & Financial Impact */}
+                {/* STEP 4: Choose Circular Value Plan                   */}
                 {/* ---------------------------------------------------- */}
                 {currentStep === 4 && (
                   <div className="space-y-5">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-semibold text-forest-900 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-forest-900 uppercase tracking-wider">
                         Step 4 · Value Exchange Model
                       </span>
-                      <h2 className="text-base font-semibold text-zinc-900">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-900">
                         Choose how you receive value for your {dailyScrapsKg} kg/day waste
                       </h2>
                       <p className="text-xs text-zinc-500">
@@ -679,7 +708,7 @@ export function WasteOnboarding() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-zinc-900">Zero-Cost Haulage</span>
-                          <span className="text-[10px] font-semibold text-forest-900 bg-forest-100 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-bold text-forest-900 bg-forest-100 px-1.5 py-0.5 rounded">
                             Most Popular
                           </span>
                         </div>
@@ -702,7 +731,7 @@ export function WasteOnboarding() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-zinc-900">Fuel Credit Swap</span>
-                          <span className="text-[10px] font-semibold text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-bold text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded">
                             Energy
                           </span>
                         </div>
@@ -725,7 +754,7 @@ export function WasteOnboarding() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-zinc-900">Slurry & Fertilizer</span>
-                          <span className="text-[10px] font-semibold text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-bold text-zinc-600 bg-zinc-100 px-1.5 py-0.5 rounded">
                             Organic
                           </span>
                         </div>
@@ -749,8 +778,8 @@ export function WasteOnboarding() {
                       <CheckCircle2 size={28} className="stroke-[2.2]" />
                     </div>
 
-                    <div className="space-y-1.5 max-w-md mx-auto">
-                      <span className="text-xs font-semibold text-forest-900 uppercase tracking-wider">
+                    <div className="space-y-1 max-w-md mx-auto">
+                      <span className="text-xs font-bold text-forest-900 uppercase tracking-wider">
                         Route Activated
                       </span>
                       <h3 className="text-xl font-bold text-zinc-900">Daily Pickup Pass Issued!</h3>
@@ -759,11 +788,11 @@ export function WasteOnboarding() {
                       </p>
                     </div>
 
-                    {/* Physical Pass Card */}
-                    <div className="max-w-md mx-auto p-5 rounded-2xl bg-zinc-900 text-white text-left shadow-lg space-y-4">
+                    {/* High-Fidelity Tactical Dispatch Pass */}
+                    <div className="max-w-md mx-auto p-5 rounded-2xl bg-zinc-900 text-white text-left shadow-xl space-y-4 relative overflow-hidden border border-zinc-800">
                       <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-forest-800 flex items-center justify-center text-white font-bold text-xs">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg bg-forest-800 flex items-center justify-center text-white font-bold text-xs">
                             BN
                           </div>
                           <div>
@@ -773,34 +802,34 @@ export function WasteOnboarding() {
                         </div>
                         <div className="text-right">
                           <span className="text-[9px] uppercase tracking-wider text-zinc-400 block">Dispatch Ref</span>
-                          <span className="font-mono text-xs text-forest-300 font-semibold">{enquirySuccess?.id || 'BN-WST-9481'}</span>
+                          <span className="font-mono text-xs text-forest-300 font-bold">{enquirySuccess?.id || 'BN-WST-9481'}</span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Daily Quota</span>
-                          <span className="font-semibold text-zinc-100">{dailyScrapsKg} kg / day ({selectedBins} Bins)</span>
+                          <span className="font-bold text-zinc-100">{dailyScrapsKg} kg / day ({selectedBins} Bins)</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Morning Slot</span>
-                          <span className="font-semibold text-zinc-100">{pickupWindow.split('(')[0]}</span>
+                          <span className="font-bold text-zinc-100">{pickupWindow.split('(')[0]}</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Selected Value Plan</span>
-                          <span className="font-semibold text-forest-300">
+                          <span className="font-bold text-forest-300">
                             {valueModel === 'zero-fee' ? 'Zero-Cost Clearance' : valueModel === 'fuel-credits' ? 'Fuel Credits' : 'Bio-Slurry Return'}
                           </span>
                         </div>
                         <div>
                           <span className="text-[10px] text-zinc-400 block">Monthly Savings</span>
-                          <span className="font-semibold text-forest-300">₹{monthlyDisposalFeeSpent.toLocaleString('en-IN')}/mo</span>
+                          <span className="font-bold text-forest-300">₹{monthlyDisposalFeeSpent.toLocaleString('en-IN')}/mo</span>
                         </div>
                       </div>
 
                       <div className="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
-                        <span>Assigned Vehicle: Route #4 (Indiranagar Electric Tipper)</span>
-                        <QrCode size={20} className="text-white" />
+                        <span>Assigned Vehicle: Route #4 (Electric Tipper)</span>
+                        <QrCode size={22} className="text-white" />
                       </div>
                     </div>
 
@@ -808,14 +837,14 @@ export function WasteOnboarding() {
                       <button
                         type="button"
                         onClick={() => setSearchParams({ tab: 'profile' })}
-                        className="bg-forest-900 hover:bg-forest-800 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+                        className="bg-forest-900 hover:bg-forest-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer shadow-xs"
                       >
                         Manage in Profile & Settings
                       </button>
                       <button
                         type="button"
                         onClick={() => navigate('/')}
-                        className="text-xs text-zinc-600 hover:text-zinc-900 font-medium px-3 py-2 transition-colors cursor-pointer"
+                        className="text-xs text-zinc-600 hover:text-zinc-900 font-semibold px-3 py-2 transition-colors cursor-pointer"
                       >
                         Return to Home Overview
                       </button>
@@ -833,7 +862,7 @@ export function WasteOnboarding() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep((p) => p - 1)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 font-medium transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 font-semibold transition-colors cursor-pointer"
                     >
                       <ArrowLeft size={13} />
                       <span>Back</span>
@@ -842,7 +871,7 @@ export function WasteOnboarding() {
                     <button
                       type="button"
                       onClick={() => navigate('/')}
-                      className="text-xs text-zinc-500 hover:text-zinc-800 transition-colors cursor-pointer"
+                      className="text-xs text-zinc-500 hover:text-zinc-800 font-medium transition-colors cursor-pointer"
                     >
                       Exit to Home
                     </button>
@@ -864,7 +893,7 @@ export function WasteOnboarding() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep((p) => p + 1)}
-                      className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
                     >
                       <span>Continue</span>
                       <ArrowRight size={13} />
